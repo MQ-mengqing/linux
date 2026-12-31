@@ -32,6 +32,9 @@ int special_get_alts(struct elf *elf, struct list_head *alts);
 
 void arch_handle_alternative(struct special_alt *alt);
 
+bool arch_set_group_len(unsigned int *orig_len, unsigned int *new_len, struct elf *elf,
+			struct section *sec, unsigned long orig_off, unsigned long new_off);
+
 /*
  * Should the reloc at @offset -- the "new" (replacement) field of a special
  * section group entry -- be ignored?  The meaning of a zero-length replacement

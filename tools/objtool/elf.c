@@ -1043,6 +1043,14 @@ struct symbol *elf_create_section_symbol(struct elf *elf, struct section *sec)
 	return sym;
 }
 
+struct symbol *
+elf_create_nameless_symbol(struct elf *elf, struct section *sec, unsigned long value)
+{
+	static const char *name = ".Lobjtool";
+
+	return elf_create_symbol(elf, name, sec, STB_LOCAL, STT_NOTYPE, value, 0);
+}
+
 struct reloc *elf_init_reloc(struct elf *elf, struct section *rsec,
 			     unsigned int reloc_idx, unsigned long offset,
 			     struct symbol *sym, s64 addend, unsigned int type)
@@ -1078,6 +1086,11 @@ struct reloc *elf_init_reloc(struct elf *elf, struct section *rsec,
 	return reloc;
 }
 
+bool __weak arch_prefer_sym_relocs(void)
+{
+	return false;
+}
+
 struct reloc *elf_init_reloc_text_sym(struct elf *elf, struct section *sec,
 				      unsigned long offset,
 				      unsigned int reloc_idx,
@@ -1092,7 +1105,16 @@ struct reloc *elf_init_reloc_text_sym(struct elf *elf, struct section *sec,
 		return NULL;
 	}
 
-	if (!sym) {
+	if (arch_prefer_sym_relocs()) {
+		/*
+		 * Rather than creating reloc by "sec + offset", LoongArch prefers
+		 * to create reloc by "symbol" because it has linker relaxation.
+		 */
+		sym = elf_create_nameless_symbol(elf, insn_sec, addend);
+		if (!sym)
+			return NULL;
+		addend = 0;
+	} else if (!sym) {
 		/*
 		 * Due to how weak functions work, we must use section based
 		 * relocations. Symbol based relocations would result in the

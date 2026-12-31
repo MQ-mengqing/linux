@@ -174,6 +174,8 @@ struct symbol *elf_create_symbol(struct elf *elf, const char *name,
 				 struct section *sec, unsigned int bind,
 				 unsigned int type, unsigned long offset,
 				 size_t size);
+struct symbol *elf_create_nameless_symbol(struct elf *elf, struct section *sec,
+					  unsigned long value);
 struct symbol *elf_create_section_symbol(struct elf *elf, struct section *sec);
 
 void *elf_add_data(struct elf *elf, struct section *sec, const void *data,
@@ -194,6 +196,7 @@ struct reloc *elf_init_reloc_text_sym(struct elf *elf, struct section *sec,
 				      unsigned int reloc_idx,
 				      struct section *insn_sec,
 				      unsigned long insn_off);
+bool arch_prefer_sym_relocs(void);
 
 struct reloc *elf_init_reloc_data_sym(struct elf *elf, struct section *sec,
 				      unsigned long offset,
